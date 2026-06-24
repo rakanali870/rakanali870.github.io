@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Notes — Rakan's Birding Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a14;
+    --ink-faded: #5a5a48;
+    --ink-ghost: #9a9a82;
+    --paper: #f5f2e8;
+    --paper-aged: #ede9d8;
+    --paper-dark: #e0dbc8;
+    --accent: #3d6b3a;
+    --accent-light: #d4e8d0;
+    --accent-muted: #6a9467;
+    --rust: #8b4513;
+    --rust-light: #f0e0d0;
+    --border: rgba(26,26,20,0.15);
+    --serif: 'Lora', Georgia, serif;
+    --sans: 'Source Sans 3', system-ui, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 17px; line-height: 1.75; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(26,26,20,0.03) 28px); pointer-events: none; z-index: 0; }
+
+  nav { position: sticky; top: 0; z-index: 100; background: var(--paper-aged); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .nav-logo { font-family: var(--serif); font-size: 15px; font-style: italic; color: var(--ink-faded); text-decoration: none; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faded); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--accent); }
+
+  .hero { position: relative; z-index: 1; min-height: 92vh; display: flex; flex-direction: column; justify-content: center; padding: 6rem 2rem 4rem; max-width: 860px; margin: 0 auto; }
+  .hero-eyebrow { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-muted); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; }
+  .hero-eyebrow::after { content: ''; display: block; width: 40px; height: 1px; background: var(--accent-muted); }
+  .hero-title { font-family: var(--serif); font-size: clamp(2.8rem, 7vw, 5.5rem); font-weight: 600; line-height: 1.1; color: var(--ink); margin-bottom: 1.5rem; letter-spacing: -0.01em; }
+  .hero-title em { font-style: italic; color: var(--accent); }
+  .hero-sub { font-family: var(--sans); font-size: 18px; font-weight: 300; color: var(--ink-faded); max-width: 520px; line-height: 1.65; margin-bottom: 3rem; }
+  .hero-stats { display: flex; gap: 3rem; border-top: 1px solid var(--border); padding-top: 2rem; }
+  .stat-num { font-family: var(--serif); font-size: 2.4rem; font-weight: 600; color: var(--ink); line-height: 1; display: block; }
+  .stat-label { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-ghost); margin-top: 4px; display: block; }
+
+  section { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 5rem 2rem; }
+  .section-header { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 3rem; }
+  .section-num { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: var(--ink-ghost); flex-shrink: 0; }
+  .section-title { font-family: var(--serif); font-size: 2rem; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+  .about-text p { font-family: var(--serif); font-size: 16px; color: var(--ink-faded); margin-bottom: 1.25rem; line-height: 1.8; }
+  .about-text p:first-child { font-size: 18px; color: var(--ink); }
+  .about-aside { background: var(--paper-aged); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 1.75rem; }
+  .aside-label { font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-muted); margin-bottom: 1rem; }
+  .aside-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .aside-list li { font-family: var(--sans); font-size: 14px; color: var(--ink-faded); padding-left: 1rem; position: relative; }
+  .aside-list li::before { content: '—'; position: absolute; left: 0; color: var(--ink-ghost); }
+
+  .list-controls { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; align-items: center; }
+  .filter-btn { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; padding: 6px 14px; border: 1px solid var(--border); background: transparent; color: var(--ink-faded); cursor: pointer; transition: all 0.15s; }
+  .filter-btn:hover, .filter-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+  .search-input { font-family: var(--sans); font-size: 13px; padding: 6px 12px; border: 1px solid var(--border); background: var(--paper-aged); color: var(--ink); outline: none; margin-left: auto; width: 200px; }
+  .search-input:focus { border-color: var(--accent); }
+
+  .bird-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .bird-card { background: var(--paper); padding: 1.25rem 1.5rem; transition: background 0.15s; }
+  .bird-card:hover { background: var(--paper-dark); }
+  .bird-common { font-family: var(--serif); font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+  .bird-latin { font-family: var(--serif); font-size: 12px; font-style: italic; color: var(--ink-ghost); margin-bottom: 8px; }
+  .bird-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+  .bird-tag { font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.05em; padding: 2px 8px; text-transform: uppercase; }
+  .tag-location { background: var(--accent-light); color: var(--accent); }
+  .tag-date { background: var(--paper-dark); color: var(--ink-ghost); }
+  .tag-abroad { background: var(--rust-light); color: var(--rust); }
+  .list-note { font-family: var(--sans); font-size: 13px; color: var(--ink-ghost); margin-top: 1rem; font-style: italic; }
+
+  .wishlist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .wish-card { border: 1px solid var(--border); padding: 1.5rem; background: var(--paper-aged); position: relative; }
+  .wish-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--rust); opacity: 0.4; }
+  .wish-name { font-family: var(--serif); font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .wish-latin { font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--ink-ghost); margin-bottom: 10px; }
+  .wish-reason { font-family: var(--sans); font-size: 14px; font-weight: 300; color: var(--ink-faded); line-height: 1.6; }
+  .wish-where { margin-top: 10px; font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--rust); opacity: 0.7; }
+
+  .stories-list { display: flex; flex-direction: column; }
+  .story-entry { display: grid; grid-template-columns: 100px 1fr; gap: 2rem; padding: 2.5rem 0; border-bottom: 1px solid var(--border); }
+  .story-entry:first-child { border-top: 1px solid var(--border); }
+  .story-date { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-ghost); padding-top: 4px; line-height: 1.5; }
+  .story-title { font-family: var(--serif); font-size: 20px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .story-location { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent-muted); margin-bottom: 12px; }
+  .story-excerpt { font-family: var(--serif); font-size: 15px; font-style: italic; color: var(--ink-faded); line-height: 1.75; border-left: 2px solid var(--paper-dark); padding-left: 1rem; margin-bottom: 12px; }
+  .story-birds { display: flex; gap: 6px; flex-wrap: wrap; }
+  .story-bird-tag { font-family: var(--sans); font-size: 11px; font-weight: 600; padding: 3px 10px; background: var(--accent-light); color: var(--accent); letter-spacing: 0.04em; }
+
+  footer { position: relative; z-index: 1; border-top: 1px solid var(--border); background: var(--paper-aged); padding: 2.5rem 2rem; text-align: center; }
+  .footer-name { font-family: var(--serif); font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .footer-links { display: flex; gap: 1.5rem; justify-content: center; margin-top: 1rem; list-style: none; }
+  .footer-links a { font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-ghost); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--accent); }
+  .footer-copy { font-family: var(--sans); font-size: 12px; color: var(--ink-ghost); margin-top: 1.5rem; }
+
+  @media (max-width: 640px) {
+    nav { padding: 0 1rem; }
+    .nav-links { gap: 1rem; }
+    .nav-links li:nth-child(n+4) { display: none; }
+    .hero { padding: 4rem 1.25rem 3rem; }
+    .hero-stats { gap: 2rem; }
+    section { padding: 3.5rem 1.25rem; }
+    .about-grid, .wishlist-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .story-entry { grid-template-columns: 1fr; gap: 0.5rem; }
+    .search-input { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">Field Notes</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#life-list">Life List</a></li>
+    <li><a href="#wishlist">Wishlist</a></li>
+    <li><a href="#stories">Stories</a></li>
+    <li><a href="viz.html">Data</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">Field Notes — A Birder's Journal</div>
+  <h1 class="hero-title">Watching the world<br>through <em>feathers & flight.</em></h1>
+  <p class="hero-sub">A personal record of every bird I've chased, every dawn I've spent in the field, and every species still waiting to be found.</p>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <span class="stat-num">38</span>
+      <span class="stat-label">Life List</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">6</span>
+      <span class="stat-label">On the Wishlist</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">5+</span>
+      <span class="stat-label">Years Birding</span>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">About me</h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>I'm a birder and electrical engineering student based in Northern Virginia. My interest in birds started on a quiet February morning in 2021 when I noticed a Turkey Vulture circling from my backyard balcony — and I've barely looked away from the sky since.</p>
+      <p>Birding has sharpened how I observe, document, and think about complex systems. I bring the same patience and precision to engineering as I do to waiting for a shy species to emerge from the reeds. My list now spans five years, four states, and the Cayman Islands.</p>
+      <p>This journal is my personal archive — a record of where I've been and what I'm still chasing.</p>
+    </div>
+    <aside class="about-aside">
+      <div class="aside-label">A few field notes on me</div>
+      <ul class="aside-list">
+        <li>Birding since February 2021</li>
+        <li>38 species across VA, DC, NY, TX, CA & Cayman Islands</li>
+        <li>Apps I use: eBird, Merlin Bird ID</li>
+        <li>Currently studying: Electrical Engineering at NOVA</li>
+        <li>Building: Solar-powered bird acoustic monitor (Raspberry Pi + BirdNET)</li>
+        <li>Open to: conservation tech, research, environmental engineering</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- LIFE LIST -->
+<section id="life-list" style="background: var(--paper-aged); max-width: 100%; padding: 5rem 0;">
+  <div style="max-width: 860px; margin: 0 auto; padding: 0 2rem;">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2 class="section-title">Life list</h2>
+    </div>
+
+    <div class="list-controls">
+      <button class="filter-btn active" onclick="filterBirds('all', this)">All (38)</button>
+      <button class="filter-btn" onclick="filterBirds('va', this)">Virginia</button>
+      <button class="filter-btn" onclick="filterBirds('dc', this)">DC</button>
+      <button class="filter-btn" onclick="filterBirds('abroad', this)">Out of state</button>
+      <input class="search-input" type="text" placeholder="Search species…" oninput="searchBirds(this.value)" />
+    </div>
+
+    <div class="bird-grid" id="bird-grid"></div>
+    <p class="list-note">Showing first sighting per species · sorted chronologically · data from eBird</p>
+  </div>
+</section>
+
+<!-- WISHLIST -->
+<section id="wishlist">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">The wishlist</h2>
+  </div>
+  <p style="font-family: var(--sans); font-size: 15px; color: var(--ink-faded); margin-bottom: 2.5rem; max-width: 520px;">Species I'm actively pursuing — some require a long journey, some just the right morning.</p>
+  <div class="wishlist-grid">
+    <div class="wish-card">
+      <div class="wish-name">Snowy Owl</div>
+      <div class="wish-latin">Bubo scandiacus</div>
+      <div class="wish-reason">An irruption year species that occasionally drifts south. Seeing one perched on open tundra or a snowy beach would be unforgettable.</div>
+      <div class="wish-where">↗ Northern plains / coastal dunes in winter</div>
+    </div>
+    <div class="wish-card">
+      <div class="wish-name">Painted Bunting</div>
+      <div class="wish-latin">Passerina ciris</div>
+      <div class="wish-reason">The male in breeding plumage looks almost too colorful to be real — a living stained-glass window in the shrublands.</div>
+      <div class="wish-where">↗ Southeast US, wintering in Florida</div>
+    </div>
+    <div class="wish-card">
+      <div class="wish-name">American Bittern</div>
+      <div class="wish-latin">Botaurus lentiginosus</div>
+      <div class="wish-reason">Masters of stillness and camouflage. I've heard the booming call many times from the marsh edge but never caught a clear look.</div>
+      <div class="wish-where">↗ Cattail marshes, breeding grounds</div>
+    </div>
+    <div class="wish-card">
+      <div class="wish-name">Cerulean Warbler</div>
+      <div class="wish-latin">Setophaga cerulea</div>
+      <div class="wish-reason">One of the highest-canopy neotropical migrants. A sky-blue songbird that breeds in mature Appalachian forest — genuinely hard to find.</div>
+      <div class="wish-where">↗ Appalachian ridgetops, May–June</div>
+    </div>
+    <div class="wish-card">
+      <div class="wish-name">Long-eared Owl</div>
+      <div class="wish-latin">Asio otus</div>
+      <div class="wish-reason">Cryptic winter roosts in dense conifers. The discovery itself — scanning for those flattened silhouettes — is half the experience.</div>
+      <div class="wish-where">↗ Dense conifer stands, winter roost sites</div>
+    </div>
+    <div class="wish-card">
+      <div class="wish-name">Black-throated Blue Warbler</div>
+      <div class="wish-latin">Setophaga caerulescens</div>
+      <div class="wish-reason">A classic fall migrant I keep narrowly missing. The deep navy plumage on a clear October day is supposed to be stunning.</div>
+      <div class="wish-where">↗ Eastern deciduous forest, fall migration</div>
+    </div>
+  </div>
+</section>
+
+<!-- FIELD STORIES -->
+<section id="stories" style="background: var(--paper-aged); max-width: 100%; padding: 5rem 0; border-top: 1px solid var(--border);">
+  <div style="max-width: 860px; margin: 0 auto; padding: 0 2rem;">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2 class="section-title">Field stories</h2>
+    </div>
+    <div class="stories-list">
+
+      <div class="story-entry">
+        <div class="story-date">Feb<br>2021</div>
+        <div class="story-body">
+          <div class="story-title">Where it started: the backyard balcony</div>
+          <div class="story-location">Chantilly, Virginia</div>
+          <p class="story-excerpt">Replace this with your own words — what was it like that first February morning when you started noticing birds from your balcony? What made you pull up eBird for the first time?</p>
+          <div class="story-birds">
+            <span class="story-bird-tag">Turkey Vulture</span>
+            <span class="story-bird-tag">Dark-eyed Junco</span>
+            <span class="story-bird-tag">Cooper's Hawk</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="story-entry">
+        <div class="story-date">Aug<br>2024</div>
+        <div class="story-body">
+          <div class="story-title">Cayman Islands: birding in the tropics</div>
+          <div class="story-location">Grand Cayman, Cayman Islands</div>
+          <p class="story-excerpt">Replace this with your own words — what was it like encountering the Red Junglefowl in the Caymans? Were you expecting it? What else stood out about birding somewhere so different from Northern Virginia?</p>
+          <div class="story-birds">
+            <span class="story-bird-tag">Red Junglefowl</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="story-entry">
+        <div class="story-date">Apr<br>2025</div>
+        <div class="story-body">
+          <div class="story-title">Hermann Park, Houston: unexpected lifers</div>
+          <div class="story-location">Houston, Texas</div>
+          <p class="story-excerpt">Replace this with your own words — describe birding Hermann Park. The Egyptian Goose and Muscovy Duck are striking birds. What brought you to Houston, and did you plan to go birding or did it happen spontaneously?</p>
+          <div class="story-birds">
+            <span class="story-bird-tag">Egyptian Goose</span>
+            <span class="story-bird-tag">Muscovy Duck</span>
+            <span class="story-bird-tag">Brown-headed Cowbird</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-name">Rakan</div>
+  <p style="font-family: var(--sans); font-size: 13px; color: var(--ink-ghost);">Northern Virginia · Electrical Engineering, NOVA</p>
+  <ul class="footer-links">
+    <li><a href="mailto:your@email.com">Email</a></li>
+    <li><a href="https://ebird.org/profile/yourusername" target="_blank">eBird</a></li>
+    <li><a href="https://linkedin.com/in/yourprofile" target="_blank">LinkedIn</a></li>
+    <li><a href="https://github.com/yourusername" target="_blank">GitHub</a></li>
+  </ul>
+  <p class="footer-copy">© <span id="yr"></span> · Built with patience, field notes, and a lot of early mornings.</p>
+</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+const LIFE_LIST = [
+  {"common":"Turkey Vulture","latin":"Cathartes aura","location":"Backyard Balcony","date":"2021-02-01","state":"US-VA"},
+  {"common":"Dark-eyed Junco","latin":"Junco hyemalis","location":"Backyard Balcony","date":"2021-02-01","state":"US-VA"},
+  {"common":"Blue Jay","latin":"Cyanocitta cristata","location":"Backyard Balcony","date":"2021-02-05","state":"US-VA"},
+  {"common":"American Robin","latin":"Turdus migratorius","location":"Backyard Balcony","date":"2021-02-06","state":"US-VA"},
+  {"common":"Cooper's Hawk","latin":"Astur cooperii","location":"Backyard Balcony","date":"2021-02-07","state":"US-VA"},
+  {"common":"Song Sparrow","latin":"Melospiza melodia","location":"Backyard Balcony","date":"2021-02-11","state":"US-VA"},
+  {"common":"American Crow","latin":"Corvus brachyrhynchos","location":"Backyard Balcony","date":"2021-02-12","state":"US-VA"},
+  {"common":"Northern Cardinal","latin":"Cardinalis cardinalis","location":"Backyard Balcony","date":"2021-02-12","state":"US-VA"},
+  {"common":"Carolina Wren","latin":"Thryothorus ludovicianus","location":"Backyard Balcony","date":"2021-02-14","state":"US-VA"},
+  {"common":"White-throated Sparrow","latin":"Zonotrichia albicollis","location":"Backyard Balcony","date":"2021-02-14","state":"US-VA"},
+  {"common":"Black Vulture","latin":"Coragyps atratus","location":"Backyard Balcony","date":"2021-02-24","state":"US-VA"},
+  {"common":"Tufted Titmouse","latin":"Baeolophus bicolor","location":"Backyard Balcony","date":"2021-02-24","state":"US-VA"},
+  {"common":"Ring-billed Gull","latin":"Larus delawarensis","location":"Backyard Balcony","date":"2021-03-07","state":"US-VA"},
+  {"common":"House Sparrow","latin":"Passer domesticus","location":"Backyard Balcony","date":"2021-03-07","state":"US-VA"},
+  {"common":"European Starling","latin":"Sturnus vulgaris","location":"Backyard Balcony","date":"2021-05-08","state":"US-VA"},
+  {"common":"Gray Catbird","latin":"Dumetella carolinensis","location":"Backyard Balcony","date":"2021-06-02","state":"US-VA"},
+  {"common":"American Goldfinch","latin":"Spinus tristis","location":"Backyard Balcony","date":"2021-09-04","state":"US-VA"},
+  {"common":"Rock Pigeon","latin":"Columba livia","location":"New York Trip","date":"2023-08-12","state":"US-NY"},
+  {"common":"Red-tailed Hawk","latin":"Buteo jamaicensis","location":"New York Trip","date":"2023-08-12","state":"US-NY"},
+  {"common":"Northern Mockingbird","latin":"Mimus polyglottos","location":"Walking to Library","date":"2023-09-03","state":"US-VA"},
+  {"common":"House Finch","latin":"Haemorhous mexicanus","location":"Walking to Library","date":"2023-09-15","state":"US-VA"},
+  {"common":"Mourning Dove","latin":"Zenaida macroura","location":"Walking to School","date":"2023-10-30","state":"US-VA"},
+  {"common":"Canada Goose","latin":"Branta canadensis","location":"Chantilly","date":"2023-11-01","state":"US-VA"},
+  {"common":"Great Blue Heron","latin":"Ardea herodias","location":"Chantilly","date":"2024-01-15","state":"US-VA"},
+  {"common":"Carolina Chickadee","latin":"Poecile carolinensis","location":"Backyard Balcony","date":"2024-02-24","state":"US-VA"},
+  {"common":"Red-shouldered Hawk","latin":"Buteo lineatus","location":"Chantilly","date":"2024-03-22","state":"US-VA"},
+  {"common":"Chipping Sparrow","latin":"Spizella passerina","location":"Chantilly","date":"2024-05-06","state":"US-VA"},
+  {"common":"Red Junglefowl","latin":"Gallus gallus","location":"Cayman Islands","date":"2024-08-13","state":"KY-GT"},
+  {"common":"Common Raven","latin":"Corvus corax","location":"Backyard Balcony","date":"2024-08-23","state":"US-VA"},
+  {"common":"Mallard","latin":"Anas platyrhynchos","location":"Georgetown","date":"2024-08-24","state":"US-DC"},
+  {"common":"Sanderling","latin":"Calidris alba","location":"Chantilly","date":"2024-09-02","state":"US-VA"},
+  {"common":"Cedar Waxwing","latin":"Bombycilla cedrorum","location":"Shenandoah","date":"2025-04-06","state":"US-VA"},
+  {"common":"Egyptian Goose","latin":"Alopochen aegyptiaca","location":"Hermann Park","date":"2025-04-17","state":"US-TX"},
+  {"common":"Muscovy Duck","latin":"Cairina moschata","location":"Hermann Park","date":"2025-04-17","state":"US-TX"},
+  {"common":"Brown-headed Cowbird","latin":"Molothrus ater","location":"Hermann Park","date":"2025-04-17","state":"US-TX"},
+  {"common":"Fish Crow","latin":"Corvus ossifragus","location":"Greenbrier","date":"2026-03-11","state":"US-VA"},
+  {"common":"Double-crested Cormorant","latin":"Nannopterum auritum","location":"Senior Shenanigans","date":"2026-04-30","state":"US-DC"},
+  {"common":"American Coot","latin":"Fulica americana","location":"Merritt","date":"2026-05-22","state":"US-CA"}
+];
+
+function formatDate(d) {
+  const [y, m] = d.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return months[parseInt(m)-1] + ' ' + y;
+}
+
+function getRegion(bird) {
+  if (bird.state === 'US-VA') return 'va';
+  if (bird.state === 'US-DC') return 'dc';
+  return 'abroad';
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+let currentFilter = 'all';
+let currentSearch = '';
+
+function renderBirds() {
+  const grid = document.getElementById('bird-grid');
+  let list = LIFE_LIST.filter(b => {
+    const matchFilter = currentFilter === 'all' || getRegion(b) === currentFilter;
+    const matchSearch = !currentSearch || b.common.toLowerCase().includes(currentSearch) || b.latin.toLowerCase().includes(currentSearch);
+    return matchFilter && matchSearch;
+  });
+
+  if (list.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;padding:2rem;text-align:center;font-family:var(--serif);font-style:italic;color:var(--ink-ghost);">No species match that filter.</div>';
+    return;
+  }
+
+  const abroad = ['US-NY','US-TX','US-CA','KY-GT'];
+  grid.innerHTML = list.map(b => {
+    const isAbroad = abroad.includes(b.state);
+    const stateLabel = {'US-VA':'Virginia','US-DC':'Washington DC','US-NY':'New York','US-TX':'Texas','US-CA':'California','KY-GT':'Cayman Islands'}[b.state] || b.state;
+    return `
+      <div class="bird-card">
+        <div class="bird-common">${escHtml(b.common)}</div>
+        <div class="bird-latin">${escHtml(b.latin)}</div>
+        <div class="bird-meta">
+          <span class="bird-tag ${isAbroad ? 'tag-abroad' : 'tag-location'}">${stateLabel}</span>
+          <span class="bird-tag tag-date">${formatDate(b.date)}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function filterBirds(tag, btn) {
+  currentFilter = tag;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderBirds();
+}
+
+function searchBirds(val) {
+  currentSearch = val.toLowerCase().trim();
+  renderBirds();
+}
+
+renderBirds();
+</script>
+</body>
+</html>
