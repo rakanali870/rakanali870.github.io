@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sighting Map — Rakan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <style>
+    :root {
+      --ink: #1a1a14;
+      --ink-faded: #5a5a48;
+      --ink-ghost: #9a9a82;
+      --paper: #f5f2e8;
+      --paper-aged: #ede9d8;
+      --paper-dark: #e0dbc8;
+      --accent: #3d6b3a;
+      --accent-light: #d4e8d0;
+      --accent-muted: #6a9467;
+      --border: rgba(26,26,20,0.15);
+      --serif: 'Lora', Georgia, serif;
+      --sans: 'Source Sans 3', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--paper); color: var(--ink); font-family: var(--serif); line-height: 1.75; }
+    body::before { content: ''; position: fixed; inset: 0; background-image: repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(26,26,20,0.03) 28px); pointer-events: none; z-index: 0; }
+
+    nav { position: sticky; top: 0; z-index: 1000; background: var(--paper-aged); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .nav-logo { font-family: var(--serif); font-size: 15px; font-style: italic; color: var(--ink-faded); text-decoration: none; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faded); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--accent); }
+
+    .page-header { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 4rem 2rem 2rem; }
+    .page-eyebrow { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-muted); margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; }
+    .page-eyebrow::after { content: ''; display: block; width: 40px; height: 1px; background: var(--accent-muted); }
+    .page-title { font-family: var(--serif); font-size: 3rem; font-weight: 600; color: var(--ink); margin-bottom: 1rem; }
+    .page-sub { font-family: var(--sans); font-size: 16px; font-weight: 300; color: var(--ink-faded); max-width: 520px; }
+
+    .map-wrapper { position: relative; z-index: 1; max-width: 960px; margin: 2rem auto; padding: 0 2rem; }
+    #map { height: 560px; border: 1px solid var(--border); }
+
+    .map-stats { display: flex; gap: 3rem; max-width: 960px; margin: 0 auto; padding: 2rem 2rem 1rem; }
+    .stat-num { font-family: var(--serif); font-size: 2rem; font-weight: 600; color: var(--ink); line-height: 1; display: block; }
+    .stat-label { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-ghost); margin-top: 4px; display: block; }
+
+    .sightings-table { position: relative; z-index: 1; max-width: 960px; margin: 2rem auto 5rem; padding: 0 2rem; }
+    .table-label { font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-ghost); margin-bottom: 1rem; }
+    table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 14px; }
+    th { text-align: left; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; font-size: 11px; color: var(--ink-ghost); padding: 8px 12px; border-bottom: 1px solid var(--border); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--ink-faded); }
+    td:first-child { font-family: var(--serif); font-weight: 600; color: var(--ink); }
+    tr:hover td { background: var(--paper-aged); }
+
+    footer { position: relative; z-index: 1; border-top: 1px solid var(--border); background: var(--paper-aged); padding: 2.5rem 2rem; text-align: center; }
+    .footer-name { font-family: var(--serif); font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+    .footer-links { display: flex; gap: 1.5rem; justify-content: center; margin-top: 1rem; list-style: none; }
+    .footer-links a { font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-ghost); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-copy { font-family: var(--sans); font-size: 12px; color: var(--ink-ghost); margin-top: 1.5rem; }
+
+    .leaflet-popup-content-wrapper { background: var(--paper-aged); border: 1px solid var(--border); border-radius: 0; box-shadow: 2px 2px 8px rgba(0,0,0,0.1); }
+    .leaflet-popup-content { font-family: var(--serif); color: var(--ink); margin: 12px 16px; }
+    .popup-name { font-weight: 600; font-size: 15px; margin-bottom: 2px; }
+    .popup-latin { font-style: italic; font-size: 12px; color: var(--ink-ghost); margin-bottom: 8px; }
+    .popup-meta { font-family: var(--sans); font-size: 12px; color: var(--ink-faded); line-height: 1.8; }
+    .leaflet-popup-tip { background: var(--paper-aged); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Field Notes</a>
+  <ul class="nav-links">
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#life-list">Life List</a></li>
+    <li><a href="index.html#wishlist">Wishlist</a></li>
+    <li><a href="index.html#stories">Stories</a></li>
+    <li><a href="viz.html">Data</a></li>
+    <li><a href="map.html">Map</a></li>
+  </ul>
+</nav>
+
+<div class="page-header">
+  <div class="page-eyebrow">Field Notes — Map</div>
+  <h1 class="page-title">Where I've been</h1>
+  <p class="page-sub">Every pin is a first sighting. Click any marker to see the species, date, and location.</p>
+</div>
+
+<div class="map-stats">
+  <div class="stat-item">
+    <span class="stat-num">38</span>
+    <span class="stat-label">Species</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">6</span>
+    <span class="stat-label">Regions</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">2021</span>
+    <span class="stat-label">Since</span>
+  </div>
+</div>
+
+<div class="map-wrapper">
+  <div id="map"></div>
+</div>
+
+<div class="sightings-table">
+  <div class="table-label">All sightings</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Species</th>
+        <th>Scientific Name</th>
+        <th>Location</th>
+        <th>Date</th>
+        <th>Region</th>
+      </tr>
+    </thead>
+    <tbody id="sightings-tbody"></tbody>
+  </table>
+</div>
+
+<footer>
+  <div class="footer-name">Rakan</div>
+  <p style="font-family: var(--sans); font-size: 13px; color: var(--ink-ghost);">Northern Virginia · Electrical Engineering, NOVA</p>
+  <ul class="footer-links">
+    <li><a href="mailto:your@email.com">Email</a></li>
+    <li><a href="https://ebird.org/profile/yourusername" target="_blank">eBird</a></li>
+    <li><a href="https://linkedin.com/in/yourprofile" target="_blank">LinkedIn</a></li>
+    <li><a href="https://github.com/rakanali870" target="_blank">GitHub</a></li>
+  </ul>
+  <p class="footer-copy">© <span id="yr"></span> · Built with patience, field notes, and a lot of early mornings.</p>
+</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+const SIGHTINGS = [
+  {common:"Turkey Vulture", latin:"Cathartes aura", location:"Backyard Balcony", date:"2021-02-01", region:"Virginia", lat:38.8837, lng:-77.3952},
+  {common:"Dark-eyed Junco", latin:"Junco hyemalis", location:"Backyard Balcony", date:"2021-02-01", region:"Virginia", lat:38.8837, lng:-77.3952},
+  {common:"Blue Jay", latin:"Cyanocitta cristata", location:"Backyard Balcony", date:"2021-02-05", region:"Virginia", lat:38.8837, lng:-77.3953},
+  {common:"American Robin", latin:"Turdus migratorius", location:"Backyard Balcony", date:"2021-02-06", region:"Virginia", lat:38.8838, lng:-77.3951},
+  {common:"Cooper's Hawk", latin:"Astur cooperii", location:"Backyard Balcony", date:"2021-02-07", region:"Virginia", lat:38.8836, lng:-77.3954},
+  {common:"Song Sparrow", latin:"Melospiza melodia", location:"Backyard Balcony", date:"2021-02-11", region:"Virginia", lat:38.8839, lng:-77.3950},
+  {common:"American Crow", latin:"Corvus brachyrhynchos", location:"Backyard Balcony", date:"2021-02-12", region:"Virginia", lat:38.8835, lng:-77.3955},
+  {common:"Northern Cardinal", latin:"Cardinalis cardinalis", location:"Backyard Balcony", date:"2021-02-12", region:"Virginia", lat:38.8840, lng:-77.3949},
+  {common:"Carolina Wren", latin:"Thryothorus ludovicianus", location:"Backyard Balcony", date:"2021-02-14", region:"Virginia", lat:38.8834, lng:-77.3956},
+  {common:"White-throated Sparrow", latin:"Zonotrichia albicollis", location:"Backyard Balcony", date:"2021-02-14", region:"Virginia", lat:38.8841, lng:-77.3948},
+  {common:"Black Vulture", latin:"Coragyps atratus", location:"Backyard Balcony", date:"2021-02-24", region:"Virginia", lat:38.8833, lng:-77.3957},
+  {common:"Tufted Titmouse", latin:"Baeolophus bicolor", location:"Backyard Balcony", date:"2021-02-24", region:"Virginia", lat:38.8842, lng:-77.3947},
+  {common:"Ring-billed Gull", latin:"Larus delawarensis", location:"Backyard Balcony", date:"2021-03-07", region:"Virginia", lat:38.8832, lng:-77.3958},
+  {common:"House Sparrow", latin:"Passer domesticus", location:"Backyard Balcony", date:"2021-03-07", region:"Virginia", lat:38.8843, lng:-77.3946},
+  {common:"European Starling", latin:"Sturnus vulgaris", location:"Backyard Balcony", date:"2021-05-08", region:"Virginia", lat:38.8831, lng:-77.3959},
+  {common:"Gray Catbird", latin:"Dumetella carolinensis", location:"Backyard Balcony", date:"2021-06-02", region:"Virginia", lat:38.8844, lng:-77.3945},
+  {common:"American Goldfinch", latin:"Spinus tristis", location:"Backyard Balcony", date:"2021-09-04", region:"Virginia", lat:38.8830, lng:-77.3960},
+  {common:"Rock Pigeon", latin:"Columba livia", location:"New York City", date:"2023-08-12", region:"New York", lat:40.7128, lng:-74.0060},
+  {common:"Red-tailed Hawk", latin:"Buteo jamaicensis", location:"New York City", date:"2023-08-12", region:"New York", lat:40.7130, lng:-74.0058},
+  {common:"Northern Mockingbird", latin:"Mimus polyglottos", location:"Walking to Library", date:"2023-09-03", region:"Virginia", lat:38.8900, lng:-77.4100},
+  {common:"House Finch", latin:"Haemorhous mexicanus", location:"Walking to Library", date:"2023-09-15", region:"Virginia", lat:38.8902, lng:-77.4098},
+  {common:"Mourning Dove", latin:"Zenaida macroura", location:"Walking to School", date:"2023-10-30", region:"Virginia", lat:38.8850, lng:-77.4050},
+  {common:"Canada Goose", latin:"Branta canadensis", location:"Chantilly", date:"2023-11-01", region:"Virginia", lat:38.8920, lng:-77.4320},
+  {common:"Great Blue Heron", latin:"Ardea herodias", location:"Chantilly", date:"2024-01-15", region:"Virginia", t:38.8922, lng:-77.4318},
+  {common:"Carolina Chickadee", latin:"Poecile carolinensis", location:"Backyard Balcony", date:"2024-02-24", region:"Virginia", lat:38.8829, lng:-77.3961},
+  {common:"Red-shouldered Hawk", latin:"Buteo lineatus", location:"Chantilly", date:"2024-03-22", region:"Virginia", lat:38.8924, lng:-77.4316},
+  {common:"Chipping Sparrow", latin:"Spizella passerina", location:"Chantilly", date:"2024-05-06", region:"Virginia", lat:38.8926, lng:-77.4314},
+  {common:"Red Junglefowl", latin:"Gallus gallus", location:"Cayman Islands", date:"2024-08-13", region:"Cayman Islands", lat:19.3133, lng:-81.2546},
+  {common:"Common Raven", latin:"Corvus corax", location:"Backyard Balcony", date:"2024-08-23", region:"Virginia", lat:38.8828, lng:-77.3962},
+  {common:"Mallard", latin:"Anas platyrhynchos", location:"Georgetown", date:"2024-08-24", region:"Washington DC", lat:38.9017, lng:-77.0623},
+  {common:"Sanderling", latin:"Calidris alba", location:"Chantilly", date:"2024-09-02", region:"Virginia", lat:38.8928, lng:-77.4312},
+  {common:"Cedar Waxwing", latin:"Bombycilla cedrorum", location:"Shenandoah", date:"2025-04-06", region:"Virginia", lat:38.5976, lng:-78.3430},
+  {common:"Egyptian Goose", latin:"Alopochen aegyptiaca", location:"Hermann Park", date:"2025-04-17", region:"Texas", lat:29.7156, lng:-95.3903},
+  {common:"Muscovy Duck", latin:"Cairina moschata", location:"Hermann Park", date:"2025-04-17", region:"Texas", lat:29.7158, lng:-95.3901},
+  {common:"Brown-headed Cowbird", latin:"Molothrus ater", location:"Hermann Park", date:"2025-04-17", region:"Texas", lat:29.7160, lng:-95.3899},
+  {common:"Fish Crow", latin:"Corvus ossifragus", location:"Greenbrier", date:"2026-03-11", region:"Virginia", lat:38.8960, lng:-77.4400},
+  {common:"Double-crested Cormorant", latin:"Nannopterum auritum", location:"Senior Shenanigans", date:"2026-04-30", region:"Washington DC", lat:38.9019, lng:-77.0621},
+  {common:"American Coot", latin:"Fulica americana", location:"Merritt", date:"2026-05-22", region:"California", lat:37.8716, lng:-122.2727}
+];
+
+const regionColors = {
+  "Virginia": "#3d6b3a",
+  "Washington DC": "#8b4513",
+  "New York": "#2c5f8a",
+  "Texas": "#8a6b2c",
+  "California": "#6b2c8a",
+  "Cayman Islands": "#2c8a6b"
+};
+
+// Initialize map centered on Virginia
+const map = L.map('map').setView([38.88, -77.39], 5);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  maxZoom: 18
+}).addTo(map);
+
+// Add markers
+SIGHTINGS.forEach(s => {
+  if (!s.lat || !s.lng) return;
+
+  const color = regionColors[s.region] || '#3d6b3a';
+
+  const icon = L.divIcon({
+    className: '',
+    html: `<div style="width:12px;height:12px;border-radius:50%;background:${color};border:2px solid white;box-shadow:0 1px 4px rgba(0,0,0,0.3)"></div>`,
+    iconSize: [12, 12],
+    iconAnchor: [6, 6]
+  });
+
+  const marker = L.marker([s.lat, s.lng], { icon });
+
+  marker.bindPopup(`
+    <div class="popup-name">${s.common}</div>
+    <div class="popup-latin">${s.latin}</div>
+    <div class="popup-meta">
+      📍 ${s.location}<br>
+      📅 ${s.date}<br>
+      🌍 ${s.region}
+    </div>
+  `);
+
+  marker.addTo(map);
+});
+
+// Build table
+const tbody = document.getElementById('sightings-tbody');
+const sorted = [...SIGHTINGS].sort((a,b) => a.date.localeCompare(b.date));
+tbody.innerHTML = sorted.map(s => `
+  <tr>
+    <td>${s.common}</td>
+    <td><em>${s.latin}</em></td>
+    <td>${s.location}</td>
+    <td>${s.date}</td>
+    <td>${s.region}</td>
+  </tr>
+`).join('');
+</script>
+</body>
+</html>
