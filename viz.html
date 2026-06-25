@@ -1,0 +1,246 @@
+<a href="index.html" style="font-family: var(--sans); font-size: 13px; color: var(--accent);">← Back to portfolio</a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Birding Data — Rakan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --ink: #1a1a14;
+      --ink-faded: #5a5a48;
+      --ink-ghost: #9a9a82;
+      --paper: #f5f2e8;
+      --paper-aged: #ede9d8;
+      --paper-dark: #e0dbc8;
+      --accent: #3d6b3a;
+      --accent-light: #d4e8d0;
+      --accent-muted: #6a9467;
+      --border: rgba(26,26,20,0.15);
+      --serif: 'Lora', Georgia, serif;
+      --sans: 'Source Sans 3', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 17px; line-height: 1.75; }
+    body::before { content: ''; position: fixed; inset: 0; background-image: repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(26,26,20,0.03) 28px); pointer-events: none; z-index: 0; }
+
+    nav { position: sticky; top: 0; z-index: 100; background: var(--paper-aged); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .nav-logo { font-family: var(--serif); font-size: 15px; font-style: italic; color: var(--ink-faded); text-decoration: none; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faded); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--accent); }
+
+    .page-header { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 5rem 2rem 3rem; }
+    .page-eyebrow { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-muted); margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; }
+    .page-eyebrow::after { content: ''; display: block; width: 40px; height: 1px; background: var(--accent-muted); }
+    .page-title { font-family: var(--serif); font-size: 3rem; font-weight: 600; color: var(--ink); margin-bottom: 1rem; }
+    .page-sub { font-family: var(--sans); font-size: 16px; font-weight: 300; color: var(--ink-faded); max-width: 520px; }
+
+    .charts-section { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 2rem 2rem 5rem; }
+    .chart-box { margin-bottom: 5rem; }
+    .chart-label { font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-ghost); margin-bottom: 1rem; }
+
+    footer { position: relative; z-index: 1; border-top: 1px solid var(--border); background: var(--paper-aged); padding: 2.5rem 2rem; text-align: center; }
+    .footer-name { font-family: var(--serif); font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+    .footer-links { display: flex; gap: 1.5rem; justify-content: center; margin-top: 1rem; list-style: none; }
+    .footer-links a { font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-ghost); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-copy { font-family: var(--sans); font-size: 12px; color: var(--ink-ghost); margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Field Notes</a>
+  <ul class="nav-links">
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#life-list">Life List</a></li>
+    <li><a href="index.html#wishlist">Wishlist</a></li>
+    <li><a href="index.html#stories">Stories</a></li>
+    <li><a href="viz.html">Data</a></li>
+    <li><a href="map.html">Map</a></li>
+  </ul>
+</nav>
+
+<div class="page-header">
+  <div class="page-eyebrow">Field Notes — Data</div>
+  <h1 class="page-title">By the numbers</h1>
+  <p class="page-sub">Five years of eBird observations visualized — life list growth, regional spread, and yearly activity.</p>
+</div>
+
+<div class="charts-section">
+  <div class="chart-box">
+    <div class="chart-label">Life list growth over time</div>
+    <canvas id="accumChart"></canvas>
+  </div>
+  <div class="chart-box">
+    <div class="chart-label">Species by region</div>
+    <canvas id="regionChart"></canvas>
+  </div>
+  <div class="chart-box">
+    <div class="chart-label">New species per year</div>
+    <canvas id="yearChart"></canvas>
+  </div>
+</div>
+  <div class="chart-box"><canvas id="regionChart"></canvas></div>
+  <div class="chart-box"><canvas id="yearChart"></canvas></div>
+  <script>
+    const DATA = [
+      {common:"Turkey Vulture", date:"2021-02-01", state:"US-VA"},
+      {common:"Dark-eyed Junco", date:"2021-02-01", state:"US-VA"},
+      {common:"Blue Jay", date:"2021-02-05", state:"US-VA"},
+      {common:"American Robin", date:"2021-02-06", state:"US-VA"},
+      {common:"Cooper's Hawk", date:"2021-02-07", state:"US-VA"},
+      {common:"Song Sparrow", date:"2021-02-11", state:"US-VA"},
+      {common:"American Crow", date:"2021-02-12", state:"US-VA"},
+      {common:"Northern Cardinal", date:"2021-02-12", state:"US-VA"},
+      {common:"Carolina Wren", date:"2021-02-14", state:"US-VA"},
+      {common:"White-throated Sparrow", date:"2021-02-14", state:"US-VA"},
+      {common:"Black Vulture", date:"2021-02-24", state:"US-VA"},
+      {common:"Tufted Titmouse", date:"2021-02-24", state:"US-VA"},
+      {common:"Ring-billed Gull", date:"2021-03-07", state:"US-VA"},
+      {common:"House Sparrow", date:"2021-03-07", state:"US-VA"},
+      {common:"European Starling", date:"2021-05-08", state:"US-VA"},
+      {common:"Gray Catbird", date:"2021-06-02", state:"US-VA"},
+      {common:"American Goldfinch", date:"2021-09-04", state:"US-VA"},
+      {common:"Rock Pigeon", date:"2023-08-12", state:"US-NY"},
+      {common:"Red-tailed Hawk", date:"2023-08-12", state:"US-NY"},
+      {common:"Northern Mockingbird", date:"2023-09-03", state:"US-VA"},
+      {common:"House Finch", date:"2023-09-15", state:"US-VA"},
+      {common:"Mourning Dove", date:"2023-10-30", state:"US-VA"},
+      {common:"Canada Goose", date:"2023-11-01", state:"US-VA"},
+      {common:"Great Blue Heron", date:"2024-01-15", state:"US-VA"},
+      {common:"Carolina Chickadee", date:"2024-02-24", state:"US-VA"},
+      {common:"Red-shouldered Hawk", date:"2024-03-22", state:"US-VA"},
+      {common:"Chipping Sparrow", date:"2024-05-06", state:"US-VA"},
+      {common:"Red Junglefowl", date:"2024-08-13", state:"KY-GT"},
+      {common:"Common Raven", date:"2024-08-23", state:"US-VA"},
+      {common:"Mallard", date:"2024-08-24", state:"US-DC"},
+      {common:"Sanderling", date:"2024-09-02", state:"US-VA"},
+      {common:"Cedar Waxwing", date:"2025-04-06", state:"US-VA"},
+      {common:"Egyptian Goose", date:"2025-04-17", state:"US-TX"},
+      {common:"Muscovy Duck", date:"2025-04-17", state:"US-TX"},
+      {common:"Brown-headed Cowbird", date:"2025-04-17", state:"US-TX"},
+      {common:"Fish Crow", date:"2026-03-11", state:"US-VA"},
+      {common:"Double-crested Cormorant", date:"2026-04-30", state:"US-DC"},
+      {common:"American Coot", date:"2026-05-22", state:"US-CA"}
+    ];
+
+    // ── Accumulation chart ──
+    const sorted = [...DATA].sort((a,b) => a.date.localeCompare(b.date));
+    const accumLabels = sorted.map(d => d.date);
+    const accumCounts = sorted.map((_,i) => i + 1);
+
+    new Chart(document.getElementById("accumChart"), {
+      type: "line",
+      data: {
+        labels: accumLabels,
+        datasets: [{
+          label: "Species seen",
+          data: accumCounts,
+          borderColor: "#3d6b3a",
+          backgroundColor: "rgba(61,107,58,0.1)",
+          fill: true,
+          tension: 0.3,
+          pointRadius: 5,
+          pointHoverRadius: 7
+        }]
+      },
+      options: {
+        plugins: {
+          legend: { display: false },
+          title: { display: true, text: "Life List Growth Over Time", font: { size: 18 } }
+        },
+        scales: {
+          x: { title: { display: true, text: "Date of first sighting" } },
+          y: { title: { display: true, text: "Cumulative species" }, beginAtZero: true }
+        }
+      }
+    });
+
+    // ── Region chart ──
+    const regionMap = {
+      "US-VA":"Virginia","US-DC":"Washington DC",
+      "US-NY":"New York","US-TX":"Texas",
+      "US-CA":"California","KY-GT":"Cayman Islands"
+    };
+    const regionCounts = {};
+    DATA.forEach(d => {
+      const region = regionMap[d.state] || d.state;
+      regionCounts[region] = (regionCounts[region] || 0) + 1;
+    });
+
+    new Chart(document.getElementById("regionChart"), {
+      type: "bar",
+      data: {
+        labels: Object.keys(regionCounts),
+        datasets: [{
+          label: "Species",
+          data: Object.values(regionCounts),
+          backgroundColor: "#3d6b3a"
+        }]
+      },
+      options: {
+        plugins: {
+          legend: { display: false },
+          title: { display: true, text: "Species by Region", font: { size: 18 } }
+        },
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: "Species count" } }
+        }
+      }
+    });
+    const yearCounts = {};
+DATA.forEach(d => {
+  const year = d.date.split('-')[0];
+  yearCounts[year] = (yearCounts[year] || 0) + 1;
+});
+
+// Fill in any missing years with 0
+const allYears = [];
+const minYear = Math.min(...Object.keys(yearCounts).map(Number));
+const maxYear = Math.max(...Object.keys(yearCounts).map(Number));
+for (let y = minYear; y <= maxYear; y++) {
+  allYears.push(String(y));
+  if (!yearCounts[y]) yearCounts[y] = 0;
+}
+
+new Chart(document.getElementById("yearChart"), {
+  type: "bar",
+  data: {
+    labels: allYears,
+    datasets: [{
+      label: "New species",
+      data: allYears.map(y => yearCounts[y]),
+      backgroundColor: "#3d6b3a"
+    }]
+  },
+  options: {
+    plugins: {
+      legend: { display: false },
+      title: { display: true, text: "New Species per Year", font: { size: 18 } }
+    },
+    scales: {
+      y: { beginAtZero: true, title: { display: true, text: "New species" } }
+    }
+  }
+});
+  </script>
+  <footer>
+  <div class="footer-name">Rakan</div>
+  <p style="font-family: var(--sans); font-size: 13px; color: var(--ink-ghost);">Northern Virginia · Electrical Engineering, NOVA</p>
+  <ul class="footer-links">
+    <li><a href="mailto:your@email.com">Email</a></li>
+    <li><a href="https://ebird.org/profile/yourusername" target="_blank">eBird</a></li>
+    <li><a href="https://linkedin.com/in/yourprofile" target="_blank">LinkedIn</a></li>
+    <li><a href="https://github.com/yourusername" target="_blank">GitHub</a></li>
+  </ul>
+  <p class="footer-copy">© <span id="yr"></span> · Built with patience, field notes, and a lot of early mornings.</p>
+</footer>
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>
